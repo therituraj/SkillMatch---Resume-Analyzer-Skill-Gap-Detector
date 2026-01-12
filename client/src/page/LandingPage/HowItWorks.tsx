@@ -33,7 +33,7 @@ const HowItWorksSection = () => {
   ];
 
   return (
-    <section id="how-it-works" className="w-full px-6 py-24 lg:px-12 bg-gradient-to-b from-white to-gray-50">
+    <section id="how-it-works" className="w-full px-6 py-24 lg:px-12 bg-linear-to-b from-white to-gray-50">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -72,7 +72,7 @@ const HowItWorksSection = () => {
                   >
                     {step.number}
                   </motion.div>
-                  <div className={`w-full h-32 bg-gradient-to-br ${step.bgColor} rounded-xl mb-6 flex items-center justify-center`}>
+                  <div className={`w-full h-32 bg-linear-to-br ${step.bgColor} rounded-xl mb-6 flex items-center justify-center`}>
                     <step.icon className="w-12 h-12" style={{ color: step.iconColor }} strokeWidth={1.5} />
                   </div>
                   <h3 className="text-xl font-semibold text-gray-900 mb-2">{step.title}</h3>

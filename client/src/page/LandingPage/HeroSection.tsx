@@ -45,7 +45,7 @@ const HeroSection = () => {
 
             <motion.h1 variants={itemVariants} className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
               Bridge the Gap Between Your{' '}
-              <span className="serif-font italic bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
+              <span className="serif-font italic bg-linear-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
                 Resume
               </span>{' '}
               and Dream Job
@@ -56,7 +56,7 @@ const HeroSection = () => {
             </motion.p>
 
             <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-4">
-              <Link to="/analyze_my_resume" className="inline-flex items-center px-8 py-5 bg-gradient-to-r from-teal-600 to-cyan-600 text-white font-semibold rounded-full hover:shadow-lg hover:shadow-teal-500/25 transition-all group">
+              <Link to="/analyze_my_resume" className="inline-flex items-center px-8 py-5 bg-linear-to-r from-teal-600 to-cyan-600 text-white font-semibold rounded-full hover:shadow-lg hover:shadow-teal-500/25 transition-all group">
                 <span>Analyze My Resume</span>
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Link>

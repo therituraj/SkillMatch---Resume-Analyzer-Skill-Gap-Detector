@@ -19,7 +19,7 @@ const ResumeCard = () => {
           <CardContent className="p-0 space-y-4">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-100 to-cyan-100 flex items-center justify-center">
+                <div className="w-14 h-14 rounded-2xl bg-linear-to-br from-teal-100 to-cyan-100 flex items-center justify-center">
                   <FileText className="w-7 h-7 text-teal-600" />
                 </div>
                 <div>
@@ -78,7 +78,7 @@ const ResumeCard = () => {
                       initial={{ width: 0 }}
                       animate={{ width: "80%" }}
                       transition={{ duration: 1.5, delay: 0.8 }}
-                      className="h-full bg-gradient-to-r from-teal-500 to-cyan-500 rounded-full"
+                      className="h-full bg-linear-to-r from-teal-500 to-cyan-500 rounded-full"
                     />
                   </div>
                 </div>
@@ -92,7 +92,7 @@ const ResumeCard = () => {
                       initial={{ width: 0 }}
                       animate={{ width: "20%" }}
                       transition={{ duration: 1.5, delay: 1 }}
-                      className="h-full bg-gradient-to-r from-amber-400 to-orange-400 rounded-full"
+                      className="h-full bg-linear-to-r from-amber-400 to-orange-400 rounded-full"
                     />
                   </div>
                 </div>
@@ -121,7 +121,7 @@ const ResumeCard = () => {
                   key={UnMatchedSkill}
                   initial={{ scale: 0, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 1.8 }}
+                  transition={{ delay: 1.8 + i * 0.1 }}
                   className="px-3 py-1.5 bg-amber-50 text-amber-700 text-sm rounded-lg border border-amber-200 border-dashed"
                 >
                   + {UnMatchedSkill}
@@ -132,8 +132,8 @@ const ResumeCard = () => {
             </div>
           </CardContent>
 
-          <div className="absolute -top-4 -right-4 w-20 h-20 bg-gradient-to-br from-cyan-400 to-teal-400 rounded-2xl opacity-20 blur-2xl" />
-          <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-gradient-to-br from-teal-400 to-emerald-400 rounded-2xl opacity-20 blur-2xl" />
+          <div className="absolute -top-4 -right-4 w-20 h-20 bg-linear-to-br from-cyan-400 to-teal-400 rounded-2xl opacity-20 blur-2xl" />
+          <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-linear-to-br from-teal-400 to-emerald-400 rounded-2xl opacity-20 blur-2xl" />
         </Card>
       </motion.div>
     </motion.div>

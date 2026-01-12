@@ -66,7 +66,7 @@ const FeaturesSection = () => {
             >
               <Card className="bg-white rounded-2xl p-6 border border-gray-100 h-full hover:shadow-lg transition-shadow duration-300">
                 <CardContent className="p-0">
-                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.gradient} flex items-center justify-center mb-5`}>
+                  <div className={`w-12 h-12 rounded-xl bg-linear-to-br ${feature.gradient} flex items-center justify-center mb-5`}>
                     <feature.icon className="w-6 h-6 text-white" />
                   </div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">{feature.title}</h3>

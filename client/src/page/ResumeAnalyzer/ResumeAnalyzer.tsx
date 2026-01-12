@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
-import axios from 'axios';
 import Navigation from '../LandingPage/Navigation';
+import api from '@/api/axiosInstance';
 
 interface AnalysisResult {
   score: number;
@@ -102,43 +102,48 @@ const ResumeAnalyzer: React.FC = () => {
       formData.append('resume_text', resumeText);
       formData.append('job_description', jobDescription);
       formData.append('expertise', expertise);
-
-      const response = await axios.post('/api/analyze-resume', formData, {
+      console.log(formData)
+      const response = await api.post('/api/analyze-resume', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
       });
+      console.log(response.data.message)
+      showToast(response.data.message,"info");
+      // setTimeout(() => {
+      //   const mockResult: AnalysisResult = {
+      //     score: 8.2,
+      //     matchingSkills: ['Python', 'JavaScript', 'React', 'Node.js', 'SQL', 'Git', 'TypeScript', 'REST APIs', 'MongoDB', 'Express', 'HTML/CSS', 'Agile'],
+      //     missingSkills: ['Docker', 'Kubernetes', 'AWS'],
+      //     suggestions: [
+      //       {
+      //         title: 'Add Cloud Platform Experience',
+      //         description: "The job requires AWS experience. Consider adding your AWS certifications or any cloud projects you've worked on.",
+      //       },
+      //       {
+      //         title: 'Highlight DevOps Skills',
+      //         description: 'Mention your experience with Docker and CI/CD pipelines more prominently in your technical skills section.',
+      //       },
+      //       {
+      //         title: 'Quantify Your Achievements',
+      //         description: 'Add metrics to your accomplishments (e.g., "Improved application performance by 40%" instead of "Improved application performance").',
+      //       },
+      //       {
+      //         title: 'Update Technical Skills Section',
+      //         description: 'Include Kubernetes in your skills list if you have any experience, even if minimal. The job posting mentions it as a preferred skill.',
+      //       },
+      //     ],
+      //     matchingPercentage: 80,
+      //     completeness: 85,
+      //     experienceMatch: 90,
+      //   };
+      //   setAnalysisResult(mockResult);
+      //   setCurrentView('results');
+      // }, 3000);
 
-      setTimeout(() => {
-        const mockResult: AnalysisResult = {
-          score: 8.2,
-          matchingSkills: ['Python', 'JavaScript', 'React', 'Node.js', 'SQL', 'Git', 'TypeScript', 'REST APIs', 'MongoDB', 'Express', 'HTML/CSS', 'Agile'],
-          missingSkills: ['Docker', 'Kubernetes', 'AWS'],
-          suggestions: [
-            {
-              title: 'Add Cloud Platform Experience',
-              description: "The job requires AWS experience. Consider adding your AWS certifications or any cloud projects you've worked on.",
-            },
-            {
-              title: 'Highlight DevOps Skills',
-              description: 'Mention your experience with Docker and CI/CD pipelines more prominently in your technical skills section.',
-            },
-            {
-              title: 'Quantify Your Achievements',
-              description: 'Add metrics to your accomplishments (e.g., "Improved application performance by 40%" instead of "Improved application performance").',
-            },
-            {
-              title: 'Update Technical Skills Section',
-              description: 'Include Kubernetes in your skills list if you have any experience, even if minimal. The job posting mentions it as a preferred skill.',
-            },
-          ],
-          matchingPercentage: 80,
-          completeness: 85,
-          experienceMatch: 90,
-        };
-        setAnalysisResult(mockResult);
+
+        setAnalysisResult(response.data);
         setCurrentView('results');
-      }, 3000);
     } catch (error) {
       console.error('Analysis error:', error);
       showToast('An error occurred during analysis. Please try again.', 'error');
@@ -158,12 +163,14 @@ const ResumeAnalyzer: React.FC = () => {
     }
   };
 
-  const downloadReport = () => {
-    showToast('Report download feature coming soon!', 'info');
+  const downloadReport = async () => {
+    const response = await api.post('/api/download-report', { report_id: "12345" });
+    showToast(response.data.message, 'info');
   };
 
+
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+    <div className="w-full min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
         
@@ -266,7 +273,7 @@ const ResumeAnalyzer: React.FC = () => {
                   <span className="text-teal-700 text-sm font-medium">AI-Powered Analysis</span>
                 </div>
                 <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-                  Analyze Your <span className="serif-font italic bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">Resume</span>
+                  Analyze Your <span className="serif-font italic bg-linear-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">Resume</span>
                 </h1>
                 <p className="text-lg text-gray-600 max-w-2xl mx-auto">
                   Upload your resume and job description. Our AI will analyze skill matches, gaps, and provide actionable feedback.
@@ -297,7 +304,7 @@ const ResumeAnalyzer: React.FC = () => {
                       />
                       {!selectedFile ? (
                         <div className="text-center">
-                          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 flex items-center justify-center">
+                          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-linear-to-br from-teal-50 to-cyan-50 flex items-center justify-center">
                             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#0d9488" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                               <polyline points="17 8 12 3 7 8" />
@@ -386,7 +393,7 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
                   <div className="pt-4">
                     <button
                       type="submit"
-                      className="w-full px-8 py-4 bg-gradient-to-r from-teal-600 to-cyan-600 text-white font-semibold rounded-full hover:shadow-lg hover:shadow-teal-500/25 transition-all flex items-center justify-center gap-2"
+                      className="w-full px-8 py-4 bg-linear-to-r from-teal-600 to-cyan-600 text-white font-semibold rounded-full hover:shadow-lg hover:shadow-teal-500/25 transition-all flex items-center justify-center gap-2"
                     >
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
@@ -409,7 +416,7 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
               <p className="text-gray-600 mb-8">Our AI is comparing your skills with the job requirements</p>
               <div className="max-w-md mx-auto space-y-3">
                 <div className="flex items-center gap-3 text-sm text-gray-600">
-                  <div className="w-5 h-5 rounded-full bg-teal-500 flex items-center justify-center flex-shrink-0">
+                  <div className="w-5 h-5 rounded-full bg-teal-500 flex items-center justify-center shrink-0">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
@@ -417,7 +424,7 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
                   <span>Extracting skills from resume</span>
                 </div>
                 <div className="flex items-center gap-3 text-sm text-gray-600">
-                  <div className="w-5 h-5 rounded-full bg-teal-500 flex items-center justify-center flex-shrink-0">
+                  <div className="w-5 h-5 rounded-full bg-teal-500 flex items-center justify-center shrink-0">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
@@ -425,7 +432,7 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
                   <span>Analyzing job description requirements</span>
                 </div>
                 <div className="flex items-center gap-3 text-sm text-gray-600">
-                  <div className="w-5 h-5 rounded-full border-2 border-teal-500 flex-shrink-0 animate-pulse"></div>
+                  <div className="w-5 h-5 rounded-full border-2 border-teal-500 shrink-0 animate-pulse"></div>
                   <span>Computing skill gap analysis</span>
                 </div>
               </div>
@@ -494,7 +501,7 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
                         </div>
                         <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-teal-500 to-cyan-500 rounded-full transition-all duration-1000"
+                            className="h-full bg-linear-to-r from-teal-500 to-cyan-500 rounded-full transition-all duration-1000"
                             style={{ width: `${analysisResult.matchingPercentage}%` }}
                           />
                         </div>
@@ -506,7 +513,7 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
                         </div>
                         <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-violet-500 to-purple-500 rounded-full transition-all duration-1000"
+                            className="h-full bg-linear-to-r from-violet-500 to-purple-500 rounded-full transition-all duration-1000"
                             style={{ width: `${analysisResult.completeness}%` }}
                           />
                         </div>
@@ -518,7 +525,7 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
                         </div>
                         <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-1000"
+                            className="h-full bg-linear-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-1000"
                             style={{ width: `${analysisResult.experienceMatch}%` }}
                           />
                         </div>
@@ -533,7 +540,7 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
                 {/* Matching Skills */}
                 <div className="bg-white rounded-2xl smooth-shadow p-8 animate-slide-up">
                   <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-linear-to-br from-teal-500 to-cyan-500 flex items-center justify-center">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
                         <polyline points="22 4 12 14.01 9 11.01" />
@@ -559,7 +566,7 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
                 {/* Missing Skills */}
                 <div className="bg-white rounded-2xl smooth-shadow p-8 animate-slide-up" style={{ animationDelay: '0.1s' }}>
                   <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-linear-to-br from-rose-500 to-pink-500 flex items-center justify-center">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="12" cy="12" r="10" />
                         <line x1="15" y1="9" x2="9" y2="15" />
@@ -587,7 +594,7 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
               {/* Suggestions */}
               <div className="bg-white rounded-3xl smooth-shadow p-8 lg:p-12 animate-fade-in">
                 <div className="flex items-center gap-3 mb-8">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-indigo-500 to-violet-500 flex items-center justify-center">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M12 3v18" />
                       <path d="M3 12h18" />
