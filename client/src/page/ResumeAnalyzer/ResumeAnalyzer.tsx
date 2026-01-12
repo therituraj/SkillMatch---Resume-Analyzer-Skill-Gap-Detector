@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import axios from 'axios';
 import Navigation from '../LandingPage/Navigation';
+import api from '@/api/axiosInstance';
 
 interface AnalysisResult {
   score: number;
@@ -102,43 +103,48 @@ const ResumeAnalyzer: React.FC = () => {
       formData.append('resume_text', resumeText);
       formData.append('job_description', jobDescription);
       formData.append('expertise', expertise);
-
-      const response = await axios.post('/api/analyze-resume', formData, {
+      console.log(formData)
+      const response = await api.post('/api/analyze-resume', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
       });
+      console.log(response.data.message)
+      showToast(response.data.message,"info");
+      // setTimeout(() => {
+      //   const mockResult: AnalysisResult = {
+      //     score: 8.2,
+      //     matchingSkills: ['Python', 'JavaScript', 'React', 'Node.js', 'SQL', 'Git', 'TypeScript', 'REST APIs', 'MongoDB', 'Express', 'HTML/CSS', 'Agile'],
+      //     missingSkills: ['Docker', 'Kubernetes', 'AWS'],
+      //     suggestions: [
+      //       {
+      //         title: 'Add Cloud Platform Experience',
+      //         description: "The job requires AWS experience. Consider adding your AWS certifications or any cloud projects you've worked on.",
+      //       },
+      //       {
+      //         title: 'Highlight DevOps Skills',
+      //         description: 'Mention your experience with Docker and CI/CD pipelines more prominently in your technical skills section.',
+      //       },
+      //       {
+      //         title: 'Quantify Your Achievements',
+      //         description: 'Add metrics to your accomplishments (e.g., "Improved application performance by 40%" instead of "Improved application performance").',
+      //       },
+      //       {
+      //         title: 'Update Technical Skills Section',
+      //         description: 'Include Kubernetes in your skills list if you have any experience, even if minimal. The job posting mentions it as a preferred skill.',
+      //       },
+      //     ],
+      //     matchingPercentage: 80,
+      //     completeness: 85,
+      //     experienceMatch: 90,
+      //   };
+      //   setAnalysisResult(mockResult);
+      //   setCurrentView('results');
+      // }, 3000);
 
-      setTimeout(() => {
-        const mockResult: AnalysisResult = {
-          score: 8.2,
-          matchingSkills: ['Python', 'JavaScript', 'React', 'Node.js', 'SQL', 'Git', 'TypeScript', 'REST APIs', 'MongoDB', 'Express', 'HTML/CSS', 'Agile'],
-          missingSkills: ['Docker', 'Kubernetes', 'AWS'],
-          suggestions: [
-            {
-              title: 'Add Cloud Platform Experience',
-              description: "The job requires AWS experience. Consider adding your AWS certifications or any cloud projects you've worked on.",
-            },
-            {
-              title: 'Highlight DevOps Skills',
-              description: 'Mention your experience with Docker and CI/CD pipelines more prominently in your technical skills section.',
-            },
-            {
-              title: 'Quantify Your Achievements',
-              description: 'Add metrics to your accomplishments (e.g., "Improved application performance by 40%" instead of "Improved application performance").',
-            },
-            {
-              title: 'Update Technical Skills Section',
-              description: 'Include Kubernetes in your skills list if you have any experience, even if minimal. The job posting mentions it as a preferred skill.',
-            },
-          ],
-          matchingPercentage: 80,
-          completeness: 85,
-          experienceMatch: 90,
-        };
-        setAnalysisResult(mockResult);
+
+        setAnalysisResult(response.data);
         setCurrentView('results');
-      }, 3000);
     } catch (error) {
       console.error('Analysis error:', error);
       showToast('An error occurred during analysis. Please try again.', 'error');
@@ -158,9 +164,11 @@ const ResumeAnalyzer: React.FC = () => {
     }
   };
 
-  const downloadReport = () => {
-    showToast('Report download feature coming soon!', 'info');
+  const downloadReport = async () => {
+    const response = await api.post('/api/download-report', { report_id: "12345" });
+    showToast(response.data.message, 'info');
   };
+
 
   return (
     <div className="w-full min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
