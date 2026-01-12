@@ -8,7 +8,7 @@ import Footer from "./Footer";
 
 const LandingPage = () => {
   return (
-    <div className="w-full h-full overflow-auto bg-gradient-to-b from-white via-gray-50 to-white">
+    <div className="w-full h-full overflow-auto bg-lienar-to-b from-white via-gray-50 to-white">
       <Navigation />
       <HeroSection />
       <FeaturesSection />

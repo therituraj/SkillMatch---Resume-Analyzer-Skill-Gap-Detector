@@ -12,17 +12,17 @@ const CTASection = () => {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl p-8 lg:p-12 text-center relative overflow-hidden"
+          className="bg-linear-to-br from-gray-900 to-gray-800 rounded-3xl p-8 lg:p-12 text-center relative overflow-hidden"
         >
           <motion.div
             animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.3, 0.2] }}
             transition={{ duration: 4, repeat: Infinity }}
-            className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-teal-500/20 to-cyan-500/20 rounded-full "
+            className="absolute top-0 right-0 w-64 h-64 bg-linear-to-br from-teal-500/20 to-cyan-500/20 rounded-full "
           />
           <motion.div
             animate={{ scale: [1, 1.3, 1], opacity: [0.2, 0.3, 0.2] }}
             transition={{ duration: 5, repeat: Infinity, delay: 1 }}
-            className="absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-br from-violet-500/20 to-purple-500/20 rounded-full"
+            className="absolute bottom-0 left-0 w-48 h-48 bg-linear-to-br from-violet-500/20 to-purple-500/20 rounded-full"
           />
           
           <div className="relative z-10">
