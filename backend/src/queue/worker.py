@@ -8,7 +8,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from nltk.tokenize import word_tokenize
 from nltk.corpus import stopwords
-
+from src.websocket.websocket_manager import manager
 # import nltk
 # nltk.download('punkt')
 # nltk.download('punkt_tab')
@@ -102,12 +102,28 @@ def generate_suggestions(missing_skills):
     return suggestions
 
 
+async def send_update_to_queue(job_id: str, step: str, message: str, result=None):
+    connection = await aio_pika.connect_robust(config.RABBITMQ_HOST)
+    async with connection:
+        channel = await connection.channel()
+        exchange = await channel.declare_exchange("job_updates", aio_pika.ExchangeType.FANOUT)
+
+        payload = {"job_id": job_id, "step": step, "message": message}
+        if result:
+            payload["result"] = result
+
+        await exchange.publish(
+            aio_pika.Message(body=json.dumps(payload).encode()),
+            routing_key=""
+        )
+
 async def process_task(message: aio_pika.IncomingMessage):
     """
         worker handing the task form the queue and proces it
     """
     async with message.process():
         data = json.loads(message.body)
+        job_id = data.get("job_id")
         file_path = data.get("file_path")
         resume_text = data.get("resume_text", "")
         job_description = data.get("job_description", "")
@@ -119,14 +135,27 @@ async def process_task(message: aio_pika.IncomingMessage):
 
         resume_tokens = clean_text(resume_text + " " + (expertise or ""))
         job_tokens = clean_text(job_description)
+        print(f"Processing job_id: {job_id}, Role: {role}")
+        try:
+            await send_update_to_queue(job_id, step="scanning_pdf", message="Scanning PDF...")
+            print(f"WebSocket update sent for job_id {job_id} at scanning_pdf")
+        except Exception as e:
+            print(f"WebSocket update failed for job_id {job_id} at scanning_pdf: {e}")
+
 
         resume_skills = extract_skills(resume_tokens, role)
         job_skills = extract_skills(job_tokens, role)
+        await send_update_to_queue(job_id, step="extracting_text", message="Extracting text...")
+
+
 
         tfidf_score = tfidf_similarity(resume_text, job_description)
+        await send_update_to_queue(job_id, step="extracting_skills", message="Extracting skills...")
+
 
         matching_skills = [skill for skill in resume_skills if skill in job_skills]
         missing_skills = [skill for skill in job_skills if skill not in matching_skills]
+        await send_update_to_queue(job_id, step="matching_skills", message="Matching skills...")
 
         resume_score = calculate_score(matching_skills, missing_skills, tfidf_score)
 
@@ -142,7 +171,7 @@ async def process_task(message: aio_pika.IncomingMessage):
             "experienceMatch": 90,
             "message": "Resume analysis completed successfully."
         }
-
+        await send_update_to_queue(job_id, step="done", message="Analysis complete", result=result)
         print("Analysis Result:", json.dumps(result, indent=2))
 
 

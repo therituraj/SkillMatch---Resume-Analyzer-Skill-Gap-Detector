@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef,useEffect } from 'react';
 import Navigation from '../LandingPage/Navigation';
 import api from '@/api/axiosInstance';
 
@@ -22,6 +22,16 @@ const ResumeAnalyzer: React.FC = () => {
   const [jobDescription, setJobDescription] = useState('');
   const [expertise, setExpertise] = useState('');
   const [isDragging, setIsDragging] = useState(false);
+  const [jobId, setJobId] = useState('');
+  const [jobProgress, setJobProgress] = useState({
+    scanningPdf: false,
+    extractingText: false,
+    extractingSkills: false,
+    matchingSkills: false,
+    done: false,
+    result: null,
+  });
+
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -142,14 +152,56 @@ const ResumeAnalyzer: React.FC = () => {
       // }, 3000);
 
 
-        setAnalysisResult(response.data);
-        setCurrentView('results');
+        // setAnalysisResult(response.data);
+        // setCurrentView('results');
+      setJobId(response.data.job_id);
     } catch (error) {
       console.error('Analysis error:', error);
       showToast('An error occurred during analysis. Please try again.', 'error');
       setCurrentView('form');
     }
   };
+
+
+useEffect(() => {
+  if (!jobId) return;
+  console.log("Connecting to WebSocket for jobId:", jobId);
+  const ws = new WebSocket(`ws://localhost:8000/ws/jobs/${jobId}`);
+
+  ws.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    console.log("WebSocket message received:", data);
+    switch(data.step) {
+      case "scanning_pdf":
+        setJobProgress(prev => ({ ...prev, scanningPdf: true }));
+        console.log("scanning pdf");
+        break;
+      case "extracting_text":
+        setJobProgress(prev => ({ ...prev, extractingText: true }));
+        console.log("extracting text");
+        break;
+      case "extracting_skills":
+        setJobProgress(prev => ({ ...prev, extractingSkills: true }));
+        console.log("extracting skills");
+        break;
+      case "matching_skills":
+        setJobProgress(prev => ({ ...prev, matchingSkills: true }));
+        console.log("matching skills");
+        break;
+      case "done":
+        setJobProgress(prev => ({ ...prev, done: true, result: data.result }));
+        console.log("job done");
+        setAnalysisResult(data.result);
+        setCurrentView('results');
+        break;
+    }
+  };
+
+  ws.onerror = (err) => console.error("WebSocket error", err);
+  ws.onclose = () => console.log("WebSocket closed");
+  return () => ws.close();
+}, [jobId]);
+
 
   const resetForm = () => {
     setCurrentView('form');
@@ -414,6 +466,15 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
               <div className="spinner mx-auto mb-6"></div>
               <h2 className="text-2xl font-bold text-gray-900 mb-3">Analyzing Your Resume...</h2>
               <p className="text-gray-600 mb-8">Our AI is comparing your skills with the job requirements</p>
+
+              <div>
+                {jobProgress.scanningPdf && <p>Scanning PDF...</p>}
+                {jobProgress.extractingText && <p>Extracting text...</p>}
+                {jobProgress.extractingSkills && <p>Extracting skills...</p>}
+                {jobProgress.matchingSkills && <p>Matching skills...</p>}
+                {jobProgress.done && <ResultComponent result={jobProgress.result} />}
+              </div>
+
               <div className="max-w-md mx-auto space-y-3">
                 <div className="flex items-center gap-3 text-sm text-gray-600">
                   <div className="w-5 h-5 rounded-full bg-teal-500 flex items-center justify-center shrink-0">
