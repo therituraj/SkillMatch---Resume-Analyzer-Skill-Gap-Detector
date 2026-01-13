@@ -1,4 +1,4 @@
-import axios, { type AxiosInstance,type AxiosRequestConfig,type AxiosResponse } from "axios";
+import axios, { type AxiosInstance } from "axios";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
 

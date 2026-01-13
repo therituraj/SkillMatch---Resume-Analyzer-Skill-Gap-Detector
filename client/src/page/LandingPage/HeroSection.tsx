@@ -1,11 +1,11 @@
 import "./LandingPage.css";
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { ArrowRight, UserSquare2 } from 'lucide-react';
 import { Link } from "react-router-dom";
 import ResumeCard from './ResumeCard';
 
 const HeroSection = () => {
-  const containerVariants = {
+  const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
@@ -15,7 +15,7 @@ const HeroSection = () => {
     }
   };
 
-  const itemVariants = {
+  const itemVariants: Variants = {
     hidden: { y: 20, opacity: 0 },
     visible: {
       y: 0,
@@ -28,14 +28,14 @@ const HeroSection = () => {
     <section className="w-full px-6 pt-16 pb-24 lg:px-12 lg:pt-20 lg:pb-32">
       <div className="max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          <motion.div 
+          <motion.div
             variants={containerVariants}
             initial="hidden"
             animate="visible"
             className="space-y-8"
           >
             <motion.div variants={itemVariants} className="inline-flex items-center gap-2 px-4 py-2 bg-teal-50 rounded-full">
-              <motion.span 
+              <motion.span
                 animate={{ scale: [1, 1.2, 1] }}
                 transition={{ duration: 2, repeat: Infinity }}
                 className="w-2 h-2 bg-teal-500 rounded-full"
@@ -60,7 +60,7 @@ const HeroSection = () => {
                 <span>Analyze My Resume</span>
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Link>
-              <Link to="/signup" variant="outline" className="inline-flex items-center px-8 py-5 bg-white text-gray-700 font-semibold rounded-full border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all">
+              <Link to="/signup" className="inline-flex items-center px-8 py-5 bg-white text-gray-700 font-semibold rounded-full border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-all">
                 <UserSquare2 className="mr-2 w-5 h-5" />
                 <span>Join Us</span>
               </Link>
@@ -68,20 +68,20 @@ const HeroSection = () => {
 
             <motion.div variants={itemVariants} className="flex items-center gap-6 pt-4">
               <div className="flex -space-x-3">
-                {['bg-gradient-to-br from-amber-400 to-orange-500', 
+                {['bg-gradient-to-br from-amber-400 to-orange-500',
                   'bg-gradient-to-br from-violet-400 to-purple-500',
                   'bg-gradient-to-br from-teal-400 to-cyan-500',
                   'bg-gradient-to-br from-rose-400 to-pink-500'].map((gradient, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 1 + i * 0.1 }}
-                    className={`w-10 h-10 rounded-full ${gradient} border-2 border-white flex items-center justify-center text-white text-xs font-bold`}
-                  >
-                    {['JD', 'SK', 'MR', 'AL'][i]}
-                  </motion.div>
-                ))}
+                    <motion.div
+                      key={i}
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ delay: 1 + i * 0.1 }}
+                      className={`w-10 h-10 rounded-full ${gradient} border-2 border-white flex items-center justify-center text-white text-xs font-bold`}
+                    >
+                      {['JD', 'SK', 'MR', 'AL'][i]}
+                    </motion.div>
+                  ))}
               </div>
               <div>
                 <p className="text-sm font-semibold text-gray-900">2,400+ resumes analyzed</p>

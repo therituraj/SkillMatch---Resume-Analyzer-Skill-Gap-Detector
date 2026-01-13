@@ -1,4 +1,4 @@
-import React, { useState, useRef,useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Navigation from '../LandingPage/Navigation';
 import api from '@/api/axiosInstance';
 
@@ -119,7 +119,7 @@ const ResumeAnalyzer: React.FC = () => {
         },
       });
       console.log(response.data.message)
-      showToast(response.data.message,"info");
+      showToast(response.data.message, "info");
       // setTimeout(() => {
       //   const mockResult: AnalysisResult = {
       //     score: 8.2,
@@ -152,8 +152,8 @@ const ResumeAnalyzer: React.FC = () => {
       // }, 3000);
 
 
-        // setAnalysisResult(response.data);
-        // setCurrentView('results');
+      // setAnalysisResult(response.data);
+      // setCurrentView('results');
       setJobId(response.data.job_id);
     } catch (error) {
       console.error('Analysis error:', error);
@@ -163,44 +163,44 @@ const ResumeAnalyzer: React.FC = () => {
   };
 
 
-useEffect(() => {
-  if (!jobId) return;
-  console.log("Connecting to WebSocket for jobId:", jobId);
-  const ws = new WebSocket(`ws://localhost:8000/ws/jobs/${jobId}`);
+  useEffect(() => {
+    if (!jobId) return;
+    console.log("Connecting to WebSocket for jobId:", jobId);
+    const ws = new WebSocket(`ws://localhost:8000/ws/jobs/${jobId}`);
 
-  ws.onmessage = (event) => {
-    const data = JSON.parse(event.data);
-    console.log("WebSocket message received:", data);
-    switch(data.step) {
-      case "scanning_pdf":
-        setJobProgress(prev => ({ ...prev, scanningPdf: true }));
-        console.log("scanning pdf");
-        break;
-      case "extracting_text":
-        setJobProgress(prev => ({ ...prev, extractingText: true }));
-        console.log("extracting text");
-        break;
-      case "extracting_skills":
-        setJobProgress(prev => ({ ...prev, extractingSkills: true }));
-        console.log("extracting skills");
-        break;
-      case "matching_skills":
-        setJobProgress(prev => ({ ...prev, matchingSkills: true }));
-        console.log("matching skills");
-        break;
-      case "done":
-        setJobProgress(prev => ({ ...prev, done: true, result: data.result }));
-        console.log("job done");
-        setAnalysisResult(data.result);
-        setCurrentView('results');
-        break;
-    }
-  };
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      console.log("WebSocket message received:", data);
+      switch (data.step) {
+        case "scanning_pdf":
+          setJobProgress(prev => ({ ...prev, scanningPdf: true }));
+          console.log("scanning pdf");
+          break;
+        case "extracting_text":
+          setJobProgress(prev => ({ ...prev, extractingText: true }));
+          console.log("extracting text");
+          break;
+        case "extracting_skills":
+          setJobProgress(prev => ({ ...prev, extractingSkills: true }));
+          console.log("extracting skills");
+          break;
+        case "matching_skills":
+          setJobProgress(prev => ({ ...prev, matchingSkills: true }));
+          console.log("matching skills");
+          break;
+        case "done":
+          setJobProgress(prev => ({ ...prev, done: true, result: data.result }));
+          console.log("job done");
+          setAnalysisResult(data.result);
+          setCurrentView('results');
+          break;
+      }
+    };
 
-  ws.onerror = (err) => console.error("WebSocket error", err);
-  ws.onclose = () => console.log("WebSocket closed");
-  return () => ws.close();
-}, [jobId]);
+    ws.onerror = (err) => console.error("WebSocket error", err);
+    ws.onclose = () => console.log("WebSocket closed");
+    return () => ws.close();
+  }, [jobId]);
 
 
   const resetForm = () => {
@@ -472,7 +472,7 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
                 {jobProgress.extractingText && <p>Extracting text...</p>}
                 {jobProgress.extractingSkills && <p>Extracting skills...</p>}
                 {jobProgress.matchingSkills && <p>Matching skills...</p>}
-                {jobProgress.done && <ResultComponent result={jobProgress.result} />}
+                {jobProgress.done && <p>Analysis complete!</p>}
               </div>
 
               <div className="max-w-md mx-auto space-y-3">
