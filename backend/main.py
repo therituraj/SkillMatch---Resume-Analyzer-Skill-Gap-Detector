@@ -11,8 +11,8 @@ from src.queue.queue import push_to_rabbitmq
 from src.utils import config
 import asyncio
 from src.websocket.websocket_manager import manager
-
-app = FastAPI
+from src.routes.auth import router as auth_router
+from src.routes.resume_analysis import router as resume_analysis_router
 
 app = FastAPI()
 
@@ -21,8 +21,11 @@ app.add_middleware(
     allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"],
+    allow_headers=["*"]
 )
+
+app.include_router(auth_router,prefix="/api/auth",tags=["auth"])
+app.include_router(resume_analysis_router)
 
 @app.websocket("/ws/jobs/{job_id}")
 async def websocket_endpoint(websocket: WebSocket, job_id: str):
