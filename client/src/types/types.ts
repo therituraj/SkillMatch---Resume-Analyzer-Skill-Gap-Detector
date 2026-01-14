@@ -3,6 +3,7 @@ export interface userData{
   user_id:string,
   name:string,
   email:string,
+  jwt_token:string,
 }
 
 export type AuthStore = {

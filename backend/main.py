@@ -78,7 +78,9 @@ async def analyze_resume(
     resume_file: Optional[UploadFile] = File(None),
     resume_text: str = Form(...),
     job_description: str = Form(...),
-    expertise: Optional[str] = Form(None)
+    expertise: Optional[str] = Form(None),
+    user_id: Optional[str] = Form(None),
+    role:str = Form(...),
 ):
     try:
         file_path = None
@@ -93,11 +95,13 @@ async def analyze_resume(
                 shutil.copyfileobj(resume_file.file, f)
 
         payload = {
+            "user_id": user_id,
             "job_id": timestamp,
             "file_path": file_path,
             "resume_text": resume_text,
             "job_description": job_description,
-            "expertise": expertise
+            "expertise": expertise,
+            "role":role
         }
 
         # Push to RabbitMQ asynchronously
@@ -137,6 +141,10 @@ async def analyze_resume(
         raise HTTPException(status_code=500, detail=str(e))
 
     # return result
+
+@app.get("/api/roles")
+async def get_roles():
+    return {"roles": list(config.ROLE_SKILLS.keys())}
 
 @app.post("/api/download-report")
 async def download_report(request: ReportRequest):
