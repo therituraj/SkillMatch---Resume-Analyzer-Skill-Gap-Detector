@@ -75,6 +75,12 @@
 
 ## Installation
 
+## Clone the Repo
+```bash
+git clone https://github.com/enrituraj/SkillMatch---Resume-Analyzer-Skill-Gap-Detector/
+cd SkillMatch---Resume-Analyzer-Skill-Gap-Detector
+```
+
 ### Frontend
 
 ```bash
