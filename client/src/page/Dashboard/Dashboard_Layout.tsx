@@ -115,7 +115,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                                                     </div>
                                                 </div>
                                             </DropdownMenuLabel>
-                                            <DropdownMenuItem>
+                                            {/* <DropdownMenuItem>
                                                 <div className="w-full flex items-center gap-3 px-4 py-3 text-left rounded-xl transition-colors">
                                                     <User className="w-5 h-5 text-gray-600" />
                                                     <span className="text-gray-700 font-medium">Edit Profile</span>
@@ -126,7 +126,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                                                     <Lock className="w-5 h-5 text-gray-600" />
                                                     <span className="text-gray-700 font-medium">Change Password</span>
                                                 </div>
-                                            </DropdownMenuItem>
+                                            </DropdownMenuItem> */}
                                             <DropdownMenuSeparator />
 
                                             <DropdownMenuItem className="p-0 hover:bg-white">
