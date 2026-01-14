@@ -22,11 +22,14 @@
 * TypeScript
 * React.js
 * Tailwind CSS
+* Axios
 
 **Backend**
 
+* uv
 * Python
 * FastAPI
+* SQLAlchemy
 * PostgreSQL
 * Docker
 

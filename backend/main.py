@@ -104,43 +104,10 @@ async def analyze_resume(
             "role":role
         }
 
-        # Push to RabbitMQ asynchronously
         await push_to_rabbitmq(payload)
         return {"message": "Resume analysis started", "job_id": timestamp}
-        # result = AnalysisResult(
-        #     score=0.5,
-        #     matchingSkills=[
-        #         'Python', 'JavaScript', 'React', 'Node.js', 'SQL', 'Git',
-        #         'TypeScript', 'REST APIs', 'MongoDB', 'Express', 'HTML/CSS', 'Agile'
-        #     ],
-        #     missingSkills=['Docker', 'Kubernetes', 'AWS'],
-        #     suggestions=[
-        #         Suggestion(
-        #             title='Add Cloud Platform Experience',
-        #             description="The job requires AWS experience. Consider adding your AWS certifications or any cloud projects you've worked on."
-        #         ),
-        #         Suggestion(
-        #             title='Highlight DevOps Skills',
-        #             description='Mention your experience with Docker and CI/CD pipelines more prominently in your technical skills section.'
-        #         ),
-        #         Suggestion(
-        #             title='Quantify Your Achievements',
-        #             description='Add metrics to your accomplishments (e.g., "Improved application performance by 40%" instead of "Improved application performance").'
-        #         ),
-        #         Suggestion(
-        #             title='Update Technical Skills Section',
-        #             description='Include Kubernetes in your skills list if you have any experience, even if minimal. The job posting mentions it as a preferred skill.'
-        #         ),
-        #     ],
-        #     matchingPercentage=80,
-        #     completeness=75,
-        #     experienceMatch=90,
-        #     message="Resume analysis completed successfully."
-        # )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
-    # return result
 
 @app.get("/api/roles")
 async def get_roles():
