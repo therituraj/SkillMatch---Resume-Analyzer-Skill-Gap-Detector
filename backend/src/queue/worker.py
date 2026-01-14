@@ -147,18 +147,15 @@ def calculate_experience_match(resume_text, job_text, matching_skills, job_skill
     resume_lower = resume_text.lower()
     job_lower = job_text.lower()
     
-    # 1. Skill overlap ratio (40%)
     if len(job_skills) > 0:
         skill_overlap = len(matching_skills) / len(job_skills)
     else:
         skill_overlap = 0
     
-    # 2. Experience indicators (30%)
     experience_keywords = ["years", "experience", "worked", "developed", "built", "managed", "led", "created"]
     experience_count = sum(1 for keyword in experience_keywords if keyword in resume_lower)
     experience_score = min(experience_count / len(experience_keywords), 1.0)
     
-    # 3. Project/responsibility mentions (30%)
     action_verbs = ["developed", "designed", "implemented", "created", "built", "managed", 
                     "led", "architected", "optimized", "deployed", "maintained", "integrated"]
     action_count = sum(resume_lower.count(verb) for verb in action_verbs)
@@ -224,7 +221,7 @@ def generate_suggestions(missing_skills, section_scores, completeness_score, exp
     # Priority 1: Critical missing skills (high impact)
     if missing_skills:
         skill_groups = {}
-        for skill in missing_skills[:10]:  # Top 10 missing skills
+        for skill in missing_skills[:10]:
             # Group by category if possible
             category = "Technical Skills"
             skill_groups.setdefault(category, []).append(skill)

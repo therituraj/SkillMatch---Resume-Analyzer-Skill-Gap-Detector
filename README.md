@@ -250,3 +250,5 @@ docker compose up -d
 
 * Add AI-based suggestions for missing skills.
 * Multi-language support for resumes.
+* Adding intractivity in real time for the real time feedback
+* Adding the feature to for free try for first 5 then singup/pricing

@@ -8,14 +8,13 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from src.utils.get_db import get_db
-from src.models.user_db import UserDB  # adjust import if your user model is elsewhere
+from src.models.user_db import UserDB
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/signin")
 
 # Password hashing
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
 
-# JWT settings
 SECRET_KEY = os.getenv("SECRET_KEY", "123456mysecret")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24
@@ -58,7 +57,6 @@ def get_current_user(
     Extracts and validates the JWT token, then returns the authenticated user.
     """
 
-    # Decode JWT token
     payload = decode_token(token)
     if payload is None:
         raise HTTPException(
@@ -76,7 +74,6 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # Fetch user from DB
     user = db.query(UserDB).filter(UserDB.id == user_id).first()
 
     if user is None:
@@ -101,7 +98,6 @@ def get_optional_current_user(
     if not token:
         return None
 
-    # Decode JWT token
     payload = decode_token(token)
     if payload is None:
         return None
@@ -110,6 +106,5 @@ def get_optional_current_user(
     if not user_id:
         return None
 
-    # Fetch user from DB
     user = db.query(UserDB).filter(UserDB.id == user_id).first()
     return user

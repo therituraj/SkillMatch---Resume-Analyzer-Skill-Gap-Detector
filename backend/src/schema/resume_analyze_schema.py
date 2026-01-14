@@ -1,8 +1,6 @@
 from pydantic import BaseModel
 from typing import List
 
-
-
 class ReportRequest(BaseModel):
     report_id: str
 

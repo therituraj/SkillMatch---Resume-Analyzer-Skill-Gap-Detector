@@ -30,7 +30,6 @@ class ResumeAnalysisCRUD:
             Created ResumeAnalysisDB instance
         """
         try:
-            # Create the main analysis record
             analysis = ResumeAnalysisDB(
                 id=str(uuid.uuid4()),
                 report_id=report_id,
@@ -45,9 +44,8 @@ class ResumeAnalysisCRUD:
             )
             
             db.add(analysis)
-            db.flush()  # Get the analysis ID
+            db.flush()
             
-            # Create suggestion records
             for suggestion_data in analysis_data.suggestions:
                 suggestion = SuggestionDB(
                     id=str(uuid.uuid4()),
@@ -199,7 +197,6 @@ class ResumeAnalysisCRUD:
             analysis.missing_skills = analysis_data.missingSkills
             analysis.message = analysis_data.message
             
-            # Delete old suggestions
             db.query(SuggestionDB).filter(
                 SuggestionDB.analysis_id == analysis.id
             ).delete()
