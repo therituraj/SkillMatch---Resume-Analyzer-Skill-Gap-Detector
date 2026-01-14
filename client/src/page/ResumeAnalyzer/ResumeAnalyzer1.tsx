@@ -27,23 +27,6 @@ const Toast = ({ message, type = 'info' }: { message: string; type?: 'info' | 'e
   );
 };
 
-const JOB_ROLES = [
-  'Frontend Developer',
-  'Backend Developer',
-  'Full Stack Developer',
-  'Data Scientist',
-  'Machine Learning Engineer',
-  'DevOps Engineer',
-  'UI/UX Designer',
-  'Product Manager',
-  'Business Analyst',
-  'Quality Assurance Engineer',
-  'Mobile Developer',
-  'Cloud Architect',
-  'Cybersecurity Specialist',
-  'Database Administrator',
-  'Other'
-];
 
 const ResumeUploadSection = ({ 
   selectedFile, 
@@ -216,63 +199,6 @@ const AnalysisForm = ({ onSubmit, isAuthenticated }: any) => {
       jobRole,
       expertise
     });
-    // try {
-    //   const formData = new FormData();
-    //   if (selectedFile) {
-    //     formData.append('resume_file', selectedFile);
-    //   }
-    //   formData.append('resume_text', resumeText);
-    //   formData.append('job_description', jobDescription);
-    //   formData.append('expertise', expertise);
-    //   console.log(formData)
-    //   const response = await api.post('/api/analyze-resume', formData, {
-    //     headers: {
-    //       'Content-Type': 'multipart/form-data',
-    //     },
-    //   });
-    //   console.log("rit",response)
-    //   console.log(response.data.message)
-    // //   showToast(response.data.message, "info");
-    //   // setTimeout(() => {
-    //   //   const mockResult: AnalysisResult = {
-    //   //     score: 8.2,
-    //   //     matchingSkills: ['Python', 'JavaScript', 'React', 'Node.js', 'SQL', 'Git', 'TypeScript', 'REST APIs', 'MongoDB', 'Express', 'HTML/CSS', 'Agile'],
-    //   //     missingSkills: ['Docker', 'Kubernetes', 'AWS'],
-    //   //     suggestions: [
-    //   //       {
-    //   //         title: 'Add Cloud Platform Experience',
-    //   //         description: "The job requires AWS experience. Consider adding your AWS certifications or any cloud projects you've worked on.",
-    //   //       },
-    //   //       {
-    //   //         title: 'Highlight DevOps Skills',
-    //   //         description: 'Mention your experience with Docker and CI/CD pipelines more prominently in your technical skills section.',
-    //   //       },
-    //   //       {
-    //   //         title: 'Quantify Your Achievements',
-    //   //         description: 'Add metrics to your accomplishments (e.g., "Improved application performance by 40%" instead of "Improved application performance").',
-    //   //       },
-    //   //       {
-    //   //         title: 'Update Technical Skills Section',
-    //   //         description: 'Include Kubernetes in your skills list if you have any experience, even if minimal. The job posting mentions it as a preferred skill.',
-    //   //       },
-    //   //     ],
-    //   //     matchingPercentage: 80,
-    //   //     completeness: 85,
-    //   //     experienceMatch: 90,
-    //   //   };
-    //   //   setAnalysisResult(mockResult);
-    //   //   setCurrentView('results');
-    //   // }, 3000);
-
-
-    //   // setAnalysisResult(response.data);
-    //   // setCurrentView('results');
-    // //   setJobId(response.data.job_id);
-    // } catch (error) {
-    //   console.error('Analysis error:', error);
-    // //   showToast('An error occurred during analysis. Please try again.', 'error');
-    // //   setCurrentView('form');
-    // }
   };
 
   return (
@@ -382,7 +308,7 @@ const LoadingScreen = ({ jobProgress }: any) => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cyan-200/30 via-white to-teal-500/20 flex items-center justify-center px-6">
+    <div className="min-h-screen flex items-center justify-center px-6">
       <div className="max-w-md w-full">
         <div className="bg-white rounded-3xl shadow-lg p-12 text-center">
           <div className="w-20 h-20 mx-auto mb-6 relative">
