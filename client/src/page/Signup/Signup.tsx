@@ -5,6 +5,7 @@ import { useSignup } from "../../hooks/auth/useSignup";
 import Navigation from "../LandingPage/Navigation";
 import { Link,useNavigate } from "react-router-dom";
 import { useAuthStore } from "@/store/useAuthStore";
+import { toast } from 'react-toastify';
 
 const Signup = () => {
   const [formData, setFormData] = useState({ full_name: '', email: '', password: '' });
@@ -23,7 +24,8 @@ const Signup = () => {
     const result = await signup(formData);
     if (result.success) {
       // console.log('Signup successful', result.data);
-      alert(result.data.message)
+      toast(result.data.message, { type: "success" });
+      navigate('/signin')
       setFormData({ full_name: '', email: '', password: '' });
     }
   };

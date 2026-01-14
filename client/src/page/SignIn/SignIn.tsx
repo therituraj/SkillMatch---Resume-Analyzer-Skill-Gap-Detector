@@ -5,6 +5,7 @@ import { useLogin } from '@/hooks/auth/useLogin';
 import Navigation from '../LandingPage/Navigation';
 import { Link, useNavigate } from 'react-router-dom';
 import {useAuthStore} from "@/store/useAuthStore"
+import { toast } from 'react-toastify';
 
 const SingIn = () => {
   const [formData, setFormData] = useState({ email: '', password: '' });
@@ -24,7 +25,7 @@ const SingIn = () => {
   const handleSubmit = async () => {
     const result = await loginUser(formData);
     if (result.success) {
-      alert('Login successful!');
+      toast("Login Successful!", { type: "success" });
       navigate('/dashboard')
     }
   };
@@ -50,6 +51,7 @@ const SingIn = () => {
   };
 
   return (
+    <>
     <div className="min-h-screen bg-linear-to-br from-teal-50 via-cyan-50 to-blue-50">
       <Navigation />
       <div className="flex items-center justify-center p-6">
@@ -179,6 +181,7 @@ const SingIn = () => {
         </motion.div>
       </div>
     </div>
+    </>
   );
 };
 

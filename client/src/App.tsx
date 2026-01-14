@@ -8,10 +8,24 @@ import { useAuthStore } from "./store/useAuthStore";
 import AdminDashboard from "./page/admin/AdminDashboard";
 import ResultsPage from "./page/Results/ResumeAnalyzerResults"
 import MyAnalysisPage from "./page/MyAnalysis/MyAnalysisPage";
+
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 export function App() {
 const { isAuthenticated } = useAuthStore();
 return (
     <>
+    <ToastContainer
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick
+        pauseOnHover
+        draggable
+        theme="light"
+      />
         <BrowserRouter>
             <Routes>
                 <Route path="/" index element={<LandingPage />} />
