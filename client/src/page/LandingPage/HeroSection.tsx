@@ -3,7 +3,8 @@ import { motion, type Variants } from 'framer-motion';
 import { ArrowRight, UserSquare2 } from 'lucide-react';
 import { Link } from "react-router-dom";
 import ResumeCard from './ResumeCard';
-
+import grid from "@/assets/grid-01.svg"
+import resume from "@/assets/resume.png"
 const HeroSection = () => {
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -25,7 +26,9 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="w-full px-6 pt-16 pb-24 lg:px-12 lg:pt-20 lg:pb-32">
+    <section className="w-full relative px-6 pt-16 pb-24 bg-linear-to-r from-teal-200/20 to-cyan-200/20  lg:px-12 lg:pt-20 lg:pb-32">
+      <img src={grid} alt="" className="absolute top-0 right-0 w-300 " />
+      {/* <img src={resume} alt="" /> */}
       <div className="max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <motion.div

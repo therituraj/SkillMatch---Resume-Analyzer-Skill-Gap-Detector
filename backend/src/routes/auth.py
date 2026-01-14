@@ -65,24 +65,18 @@ async def signin(user: UserLogin, response: Response, db: Session = Depends(get_
 
     
     if not verify_password(user.password, db_user.hashed_password):
-        UserCRUD.increment_failed_attempts(db, db_user)
-        
-        attempts_left = 3 - db_user.failed_login_attempts
-        if attempts_left > 0:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=f"Invalid email or password. {attempts_left} attempts remaining."
-            )
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Account locked for 1 hour due to too many failed login attempts."
-            )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=f"Invalid email or password."
+        )
     
-    
+    print("Generating token for user:", db_user.email)
+    print("Generating token for user:", db_user.id)
+
     access_token = create_access_token(
-        data={"sub": db_user.email, "user_id": db_user.id}
+        data={"sub": db_user.id, "user_id": db_user.id}
     )
+    print("Generated access token:", access_token)
 
     cookie_max_age = 3600 * 24  # default 1 day
 

@@ -38,24 +38,23 @@ class AnalysisListResponse(BaseModel):
     total: int
     analyses: List[AnalysisListItem]
 
+from fastapi import Depends, HTTPException, status
+from src.utils.auth import oauth2_scheme
+from src.utils.auth import decode_token
 
-# Dependency to get current user (you'll need to implement this based on your auth)
 async def get_current_user_id(
-    # Add your authentication dependency here
-    # For example: token: str = Depends(oauth2_scheme)
+    token: str = Depends(oauth2_scheme),
 ) -> str:
-    """
-    Extract and validate the current user from the request
-    Replace this with your actual authentication logic
-    """
-    # TODO: Implement actual authentication
-    # For now, returning a placeholder
-    # In production, decode JWT token, validate session, etc.
-    raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Authentication required"
-    )
-    # return user_id
+    payload = decode_token(token)
+
+    user_id: str | None = payload.get("user_id")
+    if not user_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token payload",
+        )
+
+    return user_id
 
 
 @router.post("/", response_model=AnalysisResponse, status_code=status.HTTP_201_CREATED)
@@ -77,7 +76,7 @@ async def create_resume_analysis(
         report_id=report_request.report_id,
         analysis_data=analysis_data
     )
-    
+    print ("Created analysis:", analysis)
     return AnalysisResponse(
         id=analysis.id,
         report_id=analysis.report_id,

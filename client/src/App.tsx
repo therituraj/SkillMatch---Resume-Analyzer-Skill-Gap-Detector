@@ -1,11 +1,13 @@
 import { BrowserRouter, Routes, Route, Navigate} from "react-router-dom";
 import LandingPage from "./page/LandingPage/LandingPage";
-import ResumeAnalyzer from "./page/ResumeAnalyzer/ResumeAnalyzer";
+import ResumeAnalyzer1 from "./page/ResumeAnalyzer/ResumeAnalyzer1";
 import Signup from "./page/Signup/Signup";
 import SingIn from "./page/SignIn/SignIn";
 import Dashboard from "./page/Dashboard/Dashboard";
 import { useAuthStore } from "./store/useAuthStore";
-
+import AdminDashboard from "./page/admin/AdminDashboard";
+import ResultsPage from "./page/Results/ResumeAnalyzerResults"
+import MyAnalysisPage from "./page/MyAnalysis/MyAnalysisPage";
 export function App() {
 const { isAuthenticated } = useAuthStore();
 return (
@@ -13,15 +15,21 @@ return (
         <BrowserRouter>
             <Routes>
                 <Route path="/" index element={<LandingPage />} />
-                <Route path="/analyze_my_resume" element={<ResumeAnalyzer />} />
+                {/* <Route path="/analyze_my_resume" element={<ResumeAnalyzer />} /> */}
+                <Route path="/analyze_my_resume" element={<ResumeAnalyzer1/>} />
+                <Route path="/results/:jobId" element={<ResultsPage/>} />
+
                 <Route path="/signup" element={<Signup />} />
                 <Route path="/signin" element={<SingIn />} />
+
+                <Route path="/admin" element={<AdminDashboard />} />
 
             </Routes>
             {isAuthenticated && (
                 <Routes>
-                    <Route path="/results/:resumeId" element={<ResumeAnalyzer />} />
-                    <Route path="/results/view/:resumeId" element={<ResumeAnalyzer />} />
+                    <Route path="/results/:resumeId" element={<ResumeAnalyzer1 />} />
+                    <Route path="/my-analysis" element={<MyAnalysisPage />} />
+                    <Route path="/results/view/:resumeId" element={<ResumeAnalyzer1 />} />
                     <Route path="/dashboard" 
                         element={isAuthenticated ? <Dashboard /> : <Navigate to="/signin" />}
                     />

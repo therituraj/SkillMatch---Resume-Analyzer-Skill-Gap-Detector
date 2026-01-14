@@ -33,8 +33,10 @@ export const useLogin = () => {
     setLoading(true);
     try {
       const response = await api.post('/api/auth/signin', formData);
+      console.log("Login response:", response.data);
       login({
-        user_id: response.data.user.user_id,
+        jwt_token: response.data.access_token,
+        user_id: response.data.user.id,
         name: response.data.user.full_name,
         email: response.data.user.email
       });

@@ -1,6 +1,6 @@
 import "./LandingPage.css";
 import { motion } from 'framer-motion';
-import { CheckCircle, ArrowRight, FileText } from 'lucide-react';
+import { CheckCircle, FileText, PenToolIcon } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
 
@@ -11,16 +11,16 @@ const HowItWorksSection = () => {
       title: 'Upload Your Resume',
       description: 'Drag and drop your PDF resume or paste the text content directly into the analyzer.',
       icon: FileText,
-      bgColor: 'from-gray-50 to-gray-100',
-      iconColor: '#9ca3af'
+      bgColor: 'from-teal-50 to-cyan-50',
+      iconColor: '#0d9488'
     },
     {
       number: 2,
       title: 'Add Job Description',
       description: 'Paste the job posting you\'re targeting. Our AI extracts all required and preferred skills.',
-      icon: FileText,
-      bgColor: 'from-gray-50 to-gray-100',
-      iconColor: '#9ca3af'
+      icon: PenToolIcon,
+      bgColor: 'from-teal-50 to-cyan-50',
+      iconColor: '#0d9488'
     },
     {
       number: 3,
@@ -33,7 +33,7 @@ const HowItWorksSection = () => {
   ];
 
   return (
-    <section id="how-it-works" className="w-full px-6 py-24 lg:px-12 bg-linear-to-b from-white to-gray-50">
+    <section id="how-it-works" className="w-full px-6 py-24 lg:px-12 bg-linear-to-b from-teal-400/20 to-gray-50">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -79,11 +79,6 @@ const HowItWorksSection = () => {
                   <p className="text-gray-600 text-sm leading-relaxed">{step.description}</p>
                 </CardContent>
               </Card>
-              {index < 2 && (
-                <div className="hidden md:block absolute top-1/2 -right-4 w-8 text-gray-300 z-20">
-                  <ArrowRight className="w-8 h-8" />
-                </div>
-              )}
             </motion.div>
           ))}
         </div>

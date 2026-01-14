@@ -69,11 +69,8 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
                         {/* Navigation Links */}
                         <div className="hidden md:flex items-center gap-6">
-                            <Link to={"#"} className="text-gray-700 hover:text-teal-600 transition-colors font-medium">
+                            <Link to={"/my-analysis"} className="text-gray-700 hover:text-teal-600 transition-colors font-medium">
                                 My Analysis
-                            </Link>
-                            <Link to={"#"} className="text-gray-700 hover:text-teal-600 transition-colors font-medium">
-                                Resume Upload
                             </Link>
                             <Link to={"/analyze_my_resume"} className="text-gray-700 hover:text-teal-600 transition-colors font-medium">
                                 Analyze Resume
@@ -81,9 +78,6 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                         </div>
                         {/* User Dropdown */}
                         <div className="relative">
-
-
-
                             <AnimatePresence>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger>
@@ -158,7 +152,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                 </div>
             </nav>
             <div className="relative w-full">
-                <div className="bg-teal-400 p-24 absolute top-0 left-0 w-full">
+                <div className=" bg-gradient-to-b from-teal-500/30 via-cyan-500/30 to-teal-300/30 p-48 absolute top-0 left-0 w-full">
 
                 </div>
 
