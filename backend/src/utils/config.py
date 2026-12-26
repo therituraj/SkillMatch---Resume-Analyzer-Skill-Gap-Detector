@@ -4,10 +4,42 @@ from dotenv import load_dotenv
 # Load .env once, as early as possible
 load_dotenv()
 
-RABBITMQ_HOST = os.getenv("RABBITMQ_HOST")
-QUEUE_NAME = os.getenv("QUEUE_NAME")
-TEMP_DIR = os.getenv("TEMP_DIR", "temp_uploads")
+def _list(value: str) -> list[str]:
+    return [item.strip() for item in value.split(",") if item.strip()]
 
+
+# Signs login tokens and encrypts stored Groq keys, so there is no default:
+# a well-known fallback would let anyone forge an admin login.
+SECRET_KEY = os.getenv("SECRET_KEY", "")
+if len(SECRET_KEY) < 32:
+    raise RuntimeError(
+        "SECRET_KEY must be set to at least 32 characters. Copy .env.example to .env and "
+        "generate one with: openssl rand -hex 32"
+    )
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL", "postgresql://postgres:example@localhost:5432/skillmatch"
+)
+# RABBITMQ_HOST is the variable name earlier versions used for the full URL.
+RABBITMQ_URL = (
+    os.getenv("RABBITMQ_URL") or os.getenv("RABBITMQ_HOST") or "amqp://admin:admin@localhost:5672//"
+)
+CORS_ORIGINS = _list(os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"))
+
+# The API writes uploads here and the Celery worker reads them: both need the same folder.
+TEMP_DIR = os.path.abspath(os.getenv("TEMP_DIR", "temp_uploads"))
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+
+GUEST_DAILY_LIMIT = int(os.getenv("GUEST_DAILY_LIMIT", "5"))
+GUEST_RETENTION_DAYS = 7
+
+# Used until an admin saves a key / model in the admin panel.
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+GROQ_BASE_URL = os.getenv("GROQ_BASE_URL") or None
+SHARED_KEY_DAILY_LIMIT = int(os.getenv("SHARED_KEY_DAILY_LIMIT", "20"))
+
+# Seed data: copied into the job_roles table by the migration, then edited in the admin panel.
 ROLE_SKILLS = {
     "react_frontend": {
         "core": ["react", "javascript", "typescript", "html", "css", "jsx", "hooks"],
@@ -54,14 +86,3 @@ RESUME_INDICATORS = [
     "bachelor", "master", "degree", "university", "college",
     "responsibilities", "achievements", "professional", "career"
 ]
-
-RESUME_SECTIONS = {
-    "contact": ["email", "phone", "linkedin", "github", "portfolio", "address"],
-    "summary": ["summary", "objective", "profile", "about"],
-    "experience": ["experience", "work history", "employment", "professional experience"],
-    "education": ["education", "academic", "qualification", "degree", "university", "college"],
-    "skills": ["skills", "technical skills", "expertise", "technologies", "proficiencies"],
-    "projects": ["projects", "portfolio", "work samples"],
-    "certifications": ["certification", "certificate", "credentials", "license"],
-    "achievements": ["achievement", "award", "honor", "recognition", "accomplishment"]
-}
