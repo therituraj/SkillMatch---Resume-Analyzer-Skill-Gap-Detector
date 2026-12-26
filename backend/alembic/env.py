@@ -11,10 +11,11 @@ sys.path.append(str(BASE_DIR))
 from src.utils.get_db import Base
 
 # 👇 IMPORT ALL MODELS HERE
-from src.models.user_db import UserDB
-from src.models.resume_analysis import ResumeAnalysisDB
+import src.models  # noqa: F401
+from src.utils.config import DATABASE_URL
 
 config = context.config
+config.set_main_option("sqlalchemy.url", DATABASE_URL.replace("%", "%%"))
 
 if config.config_file_name:
     fileConfig(config.config_file_name)
