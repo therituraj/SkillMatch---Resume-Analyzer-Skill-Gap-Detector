@@ -1,15 +1,10 @@
 import { useEffect, useState } from "react";
-import { FileText, TrendingUp, Calendar, ChevronRight, Search, Filter, Sparkles, Target, Zap, Award } from "lucide-react";
+import { FileText, TrendingUp, Calendar, ChevronRight, Search, Filter, Sparkles } from "lucide-react";
 import api from "@/api/axiosInstance";
+import { formatDate, scoreBand } from "@/lib/score";
+import type { AnalysisSummary as Analysis } from "@/types/types";
 import {Link, useNavigate } from "react-router-dom";
 
-interface Analysis {
-  id: string;
-  report_id: string;
-  score: number;
-  matching_percentage: number;
-  created_at: string;
-}
 
 const MyAnalysis = () => {
   const [analyses, setAnalyses] = useState<Analysis[]>([]);
@@ -22,8 +17,7 @@ const MyAnalysis = () => {
     const fetchData = async () => {
       try {
         const response = await api.get('/api/v1/resume-analysis');
-        const dataArray = Array.isArray(response.data) ? response.data : response.data.analyses || [];
-        setAnalyses(dataArray);
+        setAnalyses(response.data.analyses.filter((a: Analysis) => a.status === 'done'));
         setLoading(false);
       } catch (error) {
         console.error("Error fetching analyses:", error);
@@ -33,25 +27,9 @@ const MyAnalysis = () => {
     fetchData();
   }, []);
 
-  const getScoreColor = (score: number) => {
-    if (score >= 80) return "from-emerald-500 to-teal-500";
-    if (score >= 60) return "from-amber-500 to-orange-500";
-    return "from-rose-500 to-pink-500";
-  };
-
-  const getScoreBadge = (score: number) => {
-    if (score >= 80) return { label: "Excellent", color: "bg-emerald-100 text-emerald-700 border-emerald-200", icon: Award };
-    if (score >= 60) return { label: "Good", color: "bg-amber-100 text-amber-700 border-amber-200", icon: Target };
-    return { label: "Needs Work", color: "bg-rose-100 text-rose-700 border-rose-200", icon: Zap };
-  };
-
   const filteredAnalyses = analyses.filter(analysis => {
-    const matchesSearch = analysis.report_id.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter = 
-      filterScore === 'all' || 
-      (filterScore === 'high' && analysis.score >= 80) ||
-      (filterScore === 'medium' && analysis.score >= 60 && analysis.score < 80) ||
-      (filterScore === 'low' && analysis.score < 60);
+    const matchesSearch = (analysis.title || analysis.report_id).toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesFilter = filterScore === 'all' || scoreBand(analysis.score).level === filterScore;
     return matchesSearch && matchesFilter;
   });
 
@@ -237,7 +215,7 @@ const MyAnalysis = () => {
                   <TrendingUp className="w-6 h-6 text-white" />
                 </div>
               </div>
-              <p className="text-4xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent mb-1">{stats.avgScore}%</p>
+              <p className="text-4xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent mb-1">{stats.avgScore}/10</p>
               <p className="text-sm text-gray-500 font-medium">Overall performance</p>
             </div>
             
@@ -262,7 +240,7 @@ const MyAnalysis = () => {
                 <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 group-focus-within:text-teal-500 transition-colors" />
                 <input
                   type="text"
-                  placeholder="Search by Report ID..."
+                  placeholder="Search by file name..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-12 pr-4 py-3.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all font-medium"
@@ -273,13 +251,13 @@ const MyAnalysis = () => {
                 <Filter className="w-5 h-5 text-teal-500" />
                 <select
                   value={filterScore}
-                  onChange={(e) => setFilterScore(e.target.value as any)}
+                  onChange={(e) => setFilterScore(e.target.value as typeof filterScore)}
                   className="focus:outline-none bg-transparent cursor-pointer font-medium text-gray-700"
                 >
                   <option value="all">All Scores</option>
-                  <option value="high">High (80+)</option>
-                  <option value="medium">Medium (60-79)</option>
-                  <option value="low">Low (&lt;60)</option>
+                  <option value="high">High (8+)</option>
+                  <option value="medium">Medium (6-7.9)</option>
+                  <option value="low">Low (&lt;6)</option>
                 </select>
               </div>
             </div>
@@ -324,7 +302,7 @@ const MyAnalysis = () => {
         {!loading && filteredAnalyses.length > 0 && (
           <div className="space-y-6">
             {filteredAnalyses.map((analysis, index) => {
-              const badge = getScoreBadge(analysis.score);
+              const badge = scoreBand(analysis.score);
               const BadgeIcon = badge.icon;
               
               return (
@@ -337,21 +315,15 @@ const MyAnalysis = () => {
                     <div className="flex items-start justify-between mb-6">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-3 flex-wrap">
-                          <h2 className="text-2xl font-bold text-gray-900">{analysis.report_id}</h2>
-                          <span className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold border-2 ${badge.color}`}>
+                          <h2 className="text-2xl font-bold text-gray-900">{analysis.title || analysis.report_id}</h2>
+                          <span className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold border-2 ${badge.badge}`}>
                             <BadgeIcon className="w-3.5 h-3.5" />
                             {badge.label}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 text-gray-500 text-sm font-medium">
                           <Calendar className="w-4 h-4" />
-                          <span>{new Date(analysis.created_at).toLocaleDateString('en-US', { 
-                            year: 'numeric', 
-                            month: 'long', 
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}</span>
+                          <span>{formatDate(analysis.created_at, true)}</span>
                         </div>
                       </div>
                     </div>
@@ -371,11 +343,11 @@ const MyAnalysis = () => {
                             <span className="text-5xl font-black bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent">
                               {analysis.score.toFixed(1)}
                             </span>
-                            <span className="text-gray-500 mb-2 font-semibold text-lg">/ 100</span>
+                            <span className="text-gray-500 mb-2 font-semibold text-lg">/ 10</span>
                           </div>
                           <div className="w-full bg-gray-200 rounded-full h-3 shadow-inner">
                             <div
-                              className={`h-3 rounded-full bg-gradient-to-r ${getScoreColor(analysis.score)} transition-all duration-500 shadow-md`}
+                              className={`h-3 rounded-full bg-gradient-to-r ${badge.bar} transition-all duration-500 shadow-md`}
                               style={{ width: `${analysis.score*10}%` }}
                             ></div>
                           </div>
@@ -401,7 +373,7 @@ const MyAnalysis = () => {
                           <div className="w-full bg-teal-200/50 rounded-full h-3 shadow-inner">
                             <div
                               className="h-3 rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 transition-all duration-500 shadow-md"
-                              style={{ width: `${analysis.matching_percentage*10}%` }}
+                              style={{ width: `${analysis.matching_percentage}%` }}
                             ></div>
                           </div>
                         </div>

@@ -1,15 +1,10 @@
 import { useEffect, useState } from "react";
-import { Calendar, ChevronRight, FileText, Sparkles, Award, Target, Zap } from "lucide-react";
+import { Calendar, ChevronRight, FileText } from "lucide-react";
 import api from "@/api/axiosInstance";
+import { formatDate, scoreBand } from "@/lib/score";
+import type { AnalysisSummary as Analysis } from "@/types/types";
 import {Link, useNavigate } from "react-router-dom";
 
-interface Analysis {
-  id: string;
-  report_id: string;
-  score: number;
-  matching_percentage: number;
-  created_at: string;
-}
 
 const TableView = () => {
   const [analyses, setAnalyses] = useState<Analysis[]>([]);
@@ -20,8 +15,7 @@ const TableView = () => {
     const fetchData = async () => {
       try {
         const response = await api.get('/api/v1/resume-analysis');
-        const dataArray = Array.isArray(response.data) ? response.data : response.data.analyses || [];
-        setAnalyses(dataArray);
+        setAnalyses(response.data.analyses.filter((a: Analysis) => a.status === 'done'));
         setLoading(false);
       } catch (error) {
         console.error("Error fetching analyses:", error);
@@ -30,18 +24,6 @@ const TableView = () => {
     };
     fetchData();
   }, []);
-
-  const getScoreBarColor = (score: number) => {
-    if (score >= 80) return "bg-gradient-to-r from-emerald-500 to-teal-500";
-    if (score >= 60) return "bg-gradient-to-r from-amber-500 to-orange-500";
-    return "bg-gradient-to-r from-rose-500 to-pink-500";
-  };
-
-  const getScoreBadge = (score: number) => {
-    if (score >= 80) return { label: "Excellent", color: "bg-emerald-100 text-emerald-700 border-emerald-200", icon: Award };
-    if (score >= 60) return { label: "Good", color: "bg-amber-100 text-amber-700 border-amber-200", icon: Target };
-    return { label: "Needs Work", color: "bg-rose-100 text-rose-700 border-rose-200", icon: Zap };
-  };
 
   const handleViewDetails = (reportId: string) => {
     navigate(`/results/${reportId}`);
@@ -94,7 +76,7 @@ const TableView = () => {
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
               <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                Report ID
+                Resume
               </th>
               <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
                 Date
@@ -115,7 +97,7 @@ const TableView = () => {
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {analyses.map((analysis, index) => {
-              const badge = getScoreBadge(analysis.score);
+              const badge = scoreBand(analysis.score);
               const BadgeIcon = badge.icon;
               
               return (
@@ -127,20 +109,16 @@ const TableView = () => {
                   }}
                 >
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className="font-semibold text-gray-900">{analysis.report_id}</span>
+                    <span className="font-semibold text-gray-900">{analysis.title || analysis.report_id}</span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <Calendar className="w-4 h-4" />
-                      {new Date(analysis.created_at).toLocaleDateString('en-US', { 
-                        month: 'short', 
-                        day: 'numeric',
-                        year: 'numeric'
-                      })}
+                      {formatDate(analysis.created_at, true)}
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${badge.color}`}>
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${badge.badge}`}>
                       <BadgeIcon className="w-3 h-3" />
                       {badge.label}
                     </span>
@@ -149,12 +127,12 @@ const TableView = () => {
                     <div className="flex items-center justify-end gap-3">
                       <div className="w-24 bg-gray-200 rounded-full h-2.5 shadow-inner">
                         <div
-                          className={`h-2.5 rounded-full transition-all ${getScoreBarColor(analysis.score)}`}
+                          className={`h-2.5 rounded-full transition-all bg-gradient-to-r ${badge.bar}`}
                           style={{ width: `${analysis.score*10}%` }}
                         ></div>
                       </div>
                       <span className="font-semibold text-gray-900 min-w-[55px]">
-                        {analysis.score.toFixed(1)}%
+                        {analysis.score.toFixed(1)}/10
                       </span>
                     </div>
                   </td>
@@ -163,7 +141,7 @@ const TableView = () => {
                       <div className="w-24 bg-teal-100 rounded-full h-2.5 shadow-inner">
                         <div
                           className="h-2.5 rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 transition-all"
-                          style={{ width: `${analysis.matching_percentage*10}%` }}
+                          style={{ width: `${analysis.matching_percentage}%` }}
                         ></div>
                       </div>
                       <span className="font-semibold text-teal-900 min-w-[55px]">

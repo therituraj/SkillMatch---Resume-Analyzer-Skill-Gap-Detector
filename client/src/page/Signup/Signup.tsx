@@ -13,7 +13,6 @@ const Signup = () => {
   const { signup, loading, errors } = useSignup();
   const { isAuthenticated } = useAuthStore();
   const navigate = useNavigate()
-    console.log(isAuthenticated)
 
     useEffect(()=>{
       if(isAuthenticated){

@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { User, Lock, LogOut, FileText } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { LogOut, FileText, Settings, Shield } from "lucide-react";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -9,7 +9,6 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import api from "@/api/axiosInstance";
 import { useAuthStore } from "@/store/useAuthStore";
 
 const getInitials = (name: string) => {
@@ -24,18 +23,23 @@ const getInitials = (name: string) => {
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
     const { logout, user } = useAuthStore();
     const navigate = useNavigate()
-    const handleLogout = async () => {
-        console.log("Logging out...");
+    const handleLogout = () => {
         logout();
-
-        try {
-            const response = await api.post('api/auth/logout');
-            console.log(response.data.message);
-            navigate("/signin")
-        } catch (err) {
-            console.error(err);
-        }
+        navigate("/signin");
     };
+
+    const links = [
+        { to: "/analyze_my_resume", label: "Analyze Resume" },
+        { to: "/my-analysis", label: "My Analysis" },
+        { to: "/resumes", label: "Resume Builder" },
+        ...(user?.is_superuser ? [{ to: "/admin", label: "Admin" }] : []),
+    ];
+    const navLinks = links.map((link) => (
+        <NavLink key={link.to} to={link.to} className={({ isActive }) =>
+            `whitespace-nowrap transition-colors font-medium hover:text-teal-600 ${isActive ? "text-teal-700" : "text-gray-700"}`}>
+            {link.label}
+        </NavLink>
+    ));
 
     const UserData = {
         name: user?.name || "N/A",
@@ -68,14 +72,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                         </div>
 
                         {/* Navigation Links */}
-                        <div className="hidden md:flex items-center gap-6">
-                            <Link to={"/my-analysis"} className="text-gray-700 hover:text-teal-600 transition-colors font-medium">
-                                My Analysis
-                            </Link>
-                            <Link to={"/analyze_my_resume"} className="text-gray-700 hover:text-teal-600 transition-colors font-medium">
-                                Analyze Resume
-                            </Link>
-                        </div>
+                        <div className="hidden md:flex items-center gap-6">{navLinks}</div>
                         {/* User Dropdown */}
                         <div className="relative">
                             <AnimatePresence>
@@ -115,18 +112,18 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                                                     </div>
                                                 </div>
                                             </DropdownMenuLabel>
-                                            {/* <DropdownMenuItem>
-                                                <div className="w-full flex items-center gap-3 px-4 py-3 text-left rounded-xl transition-colors">
-                                                    <User className="w-5 h-5 text-gray-600" />
-                                                    <span className="text-gray-700 font-medium">Edit Profile</span>
-                                                </div>
+                                            <DropdownMenuItem className="p-0">
+                                                <Link to="/settings" className="w-full m-2 flex items-center gap-3 px-6 py-3 rounded-xl text-gray-700 font-medium">
+                                                    <Settings className="w-5 h-5 text-gray-600" /> Settings
+                                                </Link>
                                             </DropdownMenuItem>
-                                            <DropdownMenuItem>
-                                                <div className="w-full flex items-center gap-3 px-4 py-3 text-left rounded-xl transition-colors">
-                                                    <Lock className="w-5 h-5 text-gray-600" />
-                                                    <span className="text-gray-700 font-medium">Change Password</span>
-                                                </div>
-                                            </DropdownMenuItem> */}
+                                            {user?.is_superuser && (
+                                                <DropdownMenuItem className="p-0">
+                                                    <Link to="/admin" className="w-full m-2 flex items-center gap-3 px-6 py-3 rounded-xl text-gray-700 font-medium">
+                                                        <Shield className="w-5 h-5 text-gray-600" /> Admin panel
+                                                    </Link>
+                                                </DropdownMenuItem>
+                                            )}
                                             <DropdownMenuSeparator />
 
                                             <DropdownMenuItem className="p-0 hover:bg-white">
@@ -149,6 +146,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
                         </div>
                     </div>
+                    <div className="md:hidden flex gap-5 overflow-x-auto pt-3 text-sm">{navLinks}</div>
                 </div>
             </nav>
             <div className="relative w-full">
@@ -158,7 +156,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
 
                 {/* Main Content */}
-                <main className="max-w-7xl relative mx-auto px-6 py-8 my--72">
+                <main className="max-w-7xl relative mx-auto px-4 sm:px-6 py-8">
                     {children}
                 </main>
             </div>

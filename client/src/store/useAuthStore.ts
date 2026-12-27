@@ -9,6 +9,7 @@ export const useAuthStore = create<AuthStore>()(
       user: null,
       isAuthenticated: false,
       login: (user:userData) => set({ user, isAuthenticated: true }),
+      updateUser: (changes) => set((state) => (state.user ? { user: { ...state.user, ...changes } } : state)),
       logout: () => set({ user: null, isAuthenticated: false }),
     }),
     {

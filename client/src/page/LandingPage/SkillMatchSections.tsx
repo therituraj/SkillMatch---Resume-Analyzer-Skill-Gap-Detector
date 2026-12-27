@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion';
 import { Target, Sparkles, BarChart3, CheckCircle, Zap } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
 
 const SkillMatchSections = () => {
 

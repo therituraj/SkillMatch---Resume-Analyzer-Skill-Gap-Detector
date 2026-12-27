@@ -1,32 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Upload, FileText, Briefcase, Sparkles, CheckCircle, XCircle, TrendingUp, Download, ArrowLeft, Target, Award, BarChart3 } from 'lucide-react';
-import api from '@/api/axiosInstance';
+import { useNavigate } from 'react-router-dom';
+import { Upload, FileText, Briefcase, Sparkles, CheckCircle, XCircle, Target, BarChart3 } from 'lucide-react';
+import { toast } from 'react-toastify';
+import api, { errorMessage, jobSocketUrl } from '@/api/axiosInstance';
+import type { JobRole } from '@/types/types';
 import Navigation from '../LandingPage/Navigation';
 import Footer from '../LandingPage/Footer';
 import DashboardLayout from '../Dashboard/Dashboard_Layout';
 import { useAuthStore } from '@/store/useAuthStore';
 
 
-const Toast = ({ message, type = 'info' }: { message: string; type?: 'info' | 'error' | 'success' }) => {
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setVisible(false), 3000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!visible) return null;
-
-  const bgColor = type === 'error' ? 'bg-red-500' : type === 'success' ? 'bg-emerald-500' : 'bg-teal-600';
-
-  return (
-    <div className={`fixed top-6 right-6 ${bgColor} text-white px-6 py-4 rounded-xl shadow-lg z-50 animate-slide-up`}>
-      {message}
-    </div>
-  );
-};
-
+interface FormValues {
+  selectedFile: File | null;
+  resumeText: string;
+  jobDescription: string;
+  jobRole: string;
+  expertise: string;
+}
 
 const ResumeUploadSection = ({ 
   selectedFile, 
@@ -34,19 +24,25 @@ const ResumeUploadSection = ({
   resumeText, 
   setResumeText,
   fileInputRef 
-}: any) => {
+}: {
+  selectedFile: File | null;
+  setSelectedFile: (file: File | null) => void;
+  resumeText: string;
+  setResumeText: (text: string) => void;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
+}) => {
   const [isDragging, setIsDragging] = useState(false);
 
   const handleFileSelect = (file: File) => {
     const maxSize = 5 * 1024 * 1024; // 5MB
     if (file.size > maxSize) {
-      alert('File size exceeds 5MB limit');
+      toast.error('File size exceeds 5MB limit');
       return;
     }
 
-    const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
-    if (!allowedTypes.includes(file.type)) {
-      alert('Please upload a PDF, DOC, DOCX, or TXT file');
+    // Checked by name: browsers do not agree on the type of a .docx file.
+    if (!/\.(pdf|docx|txt)$/i.test(file.name)) {
+      toast.error('Please upload a PDF, DOCX, or TXT file');
       return;
     }
 
@@ -101,7 +97,7 @@ const ResumeUploadSection = ({
         <input
           ref={fileInputRef}
           type="file"
-          accept=".pdf,.doc,.docx,.txt"
+          accept=".pdf,.docx,.txt"
           className="hidden"
           onChange={handleFileInputChange}
         />
@@ -111,7 +107,7 @@ const ResumeUploadSection = ({
               <Upload className="w-8 h-8 text-teal-600" />
             </div>
             <p className="text-gray-900 font-medium mb-1">Drop your resume here or click to browse</p>
-            <p className="text-sm text-gray-500">PDF, DOC, DOCX, or TXT • Max 5MB</p>
+            <p className="text-sm text-gray-500">PDF, DOCX, or TXT • Max 5MB</p>
           </div>
         ) : (
           <div className="p-4 bg-teal-50 rounded-xl flex items-center gap-3">
@@ -151,12 +147,12 @@ const ResumeUploadSection = ({
   );
 };
 
-const AnalysisForm = ({ onSubmit, isAuthenticated }: any) => {
+const AnalysisForm = ({ onSubmit, isAuthenticated }: { onSubmit: (values: FormValues) => void; isAuthenticated: boolean }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [resumeText, setResumeText] = useState('');
   const [jobDescription, setJobDescription] = useState('');
   const [jobRole, setJobRole] = useState('');
-  const [jobRoles, setJobRoles] = useState<string[]>([]);
+  const [jobRoles, setJobRoles] = useState<JobRole[]>([]);
   const [expertise, setExpertise] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -167,7 +163,7 @@ const AnalysisForm = ({ onSubmit, isAuthenticated }: any) => {
           const response = await api.get('/api/roles');
           setJobRoles(response.data.roles);
         } catch (error) {
-          console.error('Error fetching job roles:', error);
+          toast.error(await errorMessage(error, 'Could not load the job roles.'));
         }
       };
 
@@ -178,17 +174,17 @@ const AnalysisForm = ({ onSubmit, isAuthenticated }: any) => {
     e.preventDefault();
 
     if (!jobRole) {
-      alert('Please select a job role');
+      toast.error('Please select a job role');
       return;
     }
 
     if (!jobDescription.trim()) {
-      alert('Please enter a job description');
+      toast.error('Please enter a job description');
       return;
     }
 
     if (!resumeText.trim() && !selectedFile) {
-      alert('Please upload a resume or paste resume text');
+      toast.error('Please upload a resume or paste resume text');
       return;
     }
 
@@ -219,7 +215,7 @@ const AnalysisForm = ({ onSubmit, isAuthenticated }: any) => {
           >
             <option value="">Select a job role...</option>
             {jobRoles.map((role) => (
-              <option key={role} value={role}>{role}</option>
+              <option key={role.name} value={role.name}>{role.display_name}</option>
             ))}
           </select>
         </div>
@@ -288,10 +284,10 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
       {!isAuthenticated && (
         <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-xl">
           <p className="text-sm text-amber-800 text-center">
-            <strong>Free Trial:</strong> You have limited analyses remaining. 
+            <strong>Free Trial:</strong> Analyses are limited without an account. 
             <a href="/signin" className="ml-1 underline font-semibold hover:text-amber-900">
               Sign in
-            </a> for unlimited access.
+            </a> to save your results and get AI edits.
           </p>
         </div>
       )}
@@ -299,13 +295,15 @@ We are looking for a Senior Frontend Developer with 3+ years of experience in Re
   );
 };
 
-const LoadingScreen = ({ jobProgress }: any) => {
-  const steps = [
-    { key: 'scanningPdf', label: 'Scanning document...', icon: FileText },
-    { key: 'extractingText', label: 'Extracting content...', icon: FileText },
-    { key: 'extractingSkills', label: 'Identifying skills...', icon: Target },
-    { key: 'matchingSkills', label: 'Matching requirements...', icon: BarChart3 },
-  ];
+const STEPS = [
+  { key: 'scanning_pdf', label: 'Scanning document...', icon: FileText },
+  { key: 'extracting_text', label: 'Extracting content...', icon: FileText },
+  { key: 'extracting_skills', label: 'Identifying skills...', icon: Target },
+  { key: 'matching_skills', label: 'Matching requirements...', icon: BarChart3 },
+];
+
+const LoadingScreen = ({ step }: { step: string }) => {
+  const current = step === 'done' ? STEPS.length : STEPS.findIndex((s) => s.key === step);
 
   return (
     <div className="min-h-screen flex items-center justify-center px-6">
@@ -317,37 +315,24 @@ const LoadingScreen = ({ jobProgress }: any) => {
               <Sparkles className="w-10 h-10 text-white" />
             </div>
           </div>
-          
+
           <h2 className="text-2xl font-bold text-gray-900 mb-3">Analyzing Your Resume...</h2>
-          <p className="text-gray-600 mb-8">Our AI is comparing your skills with the job requirements</p>
+          <p className="text-gray-600 mb-8" role="status">
+            {current < 0 ? 'Waiting for a free worker' : 'Comparing your skills with the job requirements'}
+          </p>
 
           <div className="space-y-4">
-            {steps.map((step, index) => {
-              const Icon = step.icon;
-              const isActive = jobProgress[step.key];
-              const isCompleted = index < steps.findIndex(s => jobProgress[s.key] && !jobProgress.done);
-              
-              return (
-                <div key={step.key} className="flex items-center gap-3 text-sm">
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all ${
-                    isCompleted 
-                      ? 'bg-teal-500' 
-                      : isActive 
-                        ? 'bg-teal-500 animate-pulse' 
-                        : 'bg-gray-200'
-                  }`}>
-                    {isCompleted || isActive ? (
-                      <CheckCircle className="w-5 h-5 text-white" />
-                    ) : (
-                      <Icon className="w-4 h-4 text-gray-400" />
-                    )}
-                  </div>
-                  <span className={`${isActive || isCompleted ? 'text-gray-900 font-medium' : 'text-gray-500'}`}>
-                    {step.label}
-                  </span>
+            {STEPS.map(({ key, label, icon: Icon }, index) => (
+              <div key={key} className="flex items-center gap-3 text-sm">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                  index < current ? 'bg-teal-500' : index === current ? 'bg-teal-500 animate-pulse' : 'bg-gray-200'
+                }`}>
+                  {index < current ? <CheckCircle className="w-5 h-5 text-white" />
+                    : <Icon className={`w-4 h-4 ${index === current ? 'text-white' : 'text-gray-400'}`} />}
                 </div>
-              );
-            })}
+                <span className={index <= current ? 'text-gray-900 font-medium' : 'text-gray-500'}>{label}</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -357,125 +342,70 @@ const LoadingScreen = ({ jobProgress }: any) => {
 
 const ResumeAnalyzer = () => {
   const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuthStore();
+  const { isAuthenticated } = useAuthStore();
   const [currentView, setCurrentView] = useState<'form' | 'loading'>('form');
   const [jobId, setJobId] = useState('');
-  const [freeTrialsUsed, setFreeTrialsUsed] = useState(0);
-  const [toast, setToast] = useState<{ message: string; type: 'info' | 'error' | 'success' } | null>(null);
-  const MAX_FREE_TRIALS = 5;
+  const [step, setStep] = useState('queued');
+  const [freeLeft, setFreeLeft] = useState<number | null>(null);
 
-  
+  useEffect(() => {
+    if (isAuthenticated) return;
+    api.get('/api/guest-limit').then((r) => setFreeLeft(r.data.remaining)).catch(() => {});
+  }, [isAuthenticated, currentView]);
 
-  const [jobProgress, setJobProgress] = useState({
-    scanningPdf: false,
-    extractingText: false,
-    extractingSkills: false,
-    matchingSkills: false,
-    done: false,
-  });
-
-  const showToast = (message: string, type: 'info' | 'error' | 'success' = 'info') => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
-  };
-
-  const handleSubmit = async (formData: any) => {
-    // Check free trial limit for non-authenticated users
-    if (!isAuthenticated && freeTrialsUsed >= MAX_FREE_TRIALS) {
-      showToast('Free trial limit reached. Please sign in to continue.', 'error');
-      setTimeout(() => navigate('/signin'), 2000);
-      return;
-    }
-
+  const handleSubmit = async (values: FormValues) => {
+    setStep('queued');
     setCurrentView('loading');
-
     try {
       const data = new FormData();
-      if (formData.selectedFile) {
-        data.append('resume_file', formData.selectedFile);
-      }
-      data.append('resume_text', formData.resumeText);
-      data.append('job_description', formData.jobDescription);
-      data.append('role', formData.jobRole);
-      data.append('expertise', formData.expertise);
-      
-      console.log("user id", user,isAuthenticated)
-      if (isAuthenticated && user) {
-        data.append('user_id', user.user_id);
-      }
-      console.log("Submitting analysis request with data:", data);
-    //   const response = await api.post('/api/analyze-resume', data);
-      const response = await api.post('/api/analyze-resume', data, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-      console.log("Analysis request response:", response);
-      showToast(response.data.message, 'info');
+      if (values.selectedFile) data.append('resume_file', values.selectedFile);
+      data.append('resume_text', values.resumeText);
+      data.append('job_description', values.jobDescription);
+      data.append('role', values.jobRole);
+      data.append('expertise', values.expertise);
+      const response = await api.post('/api/analyze-resume', data, { timeout: 60000 });
       setJobId(response.data.job_id);
-
-      if (!isAuthenticated) {
-        setFreeTrialsUsed(prev => prev + 1);
-      }
     } catch (error) {
-      console.error('Analysis error:', error);
-      showToast('An error occurred during analysis. Please try again.', 'error');
+      toast.error(await errorMessage(error));
       setCurrentView('form');
     }
   };
 
   useEffect(() => {
     if (!jobId) return;
-    
-    console.log("Connecting to WebSocket for jobId:", jobId);
-    const ws = new WebSocket(`ws://localhost:8000/ws/jobs/${jobId}`);
+    let finished = false;
 
-    ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      console.log("WebSocket message received:", data);
-      
-      switch (data.step) {
-        case "scanning_pdf":
-          setTimeout(() => {
-            setJobProgress(prev => ({ ...prev, scanningPdf: true }));
-          }, 500);
-          break;
-        case "extracting_text":
-          setTimeout(() => {
-            setJobProgress(prev => ({ ...prev, extractingText: true }));
-          }, 1000);
-          break;
-        case "extracting_skills":
-          setTimeout(() => {
-            setJobProgress(prev => ({ ...prev, extractingSkills: true }));
-          }, 1500);
-          break;
-        case "matching_skills":
-          setTimeout(() => {
-            setJobProgress(prev => ({ ...prev, matchingSkills: true }));
-          }, 2000);
-          break;
-        case "done":
-          setTimeout(() => {
-            setJobProgress(prev => ({ ...prev, done: true }));
-            // Navigate to results page after a brief delay
-            setTimeout(() => {
-              navigate(`/results/${jobId}`,{ replace: true });
-            }, 1000);
-          }, 2500);
-          break;
+    const update = (status: string, message: string | null) => {
+      if (finished) return;
+      setStep(status);
+      if (status === 'done') {
+        finished = true;
+        navigate(`/results/${jobId}`, { replace: true });
+      } else if (status === 'error') {
+        finished = true;
+        toast.error(message || 'The analysis failed. Please try again.', { autoClose: 8000 });
+        setJobId('');
+        setCurrentView('form');
       }
     };
 
-    ws.onerror = (err) => {
-      console.error("WebSocket error", err);
-      showToast('Connection error. Please try again.', 'error');
-      setCurrentView('form');
+    const ws = new WebSocket(jobSocketUrl(jobId));
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      update(data.step, data.message);
     };
-    
-    ws.onclose = () => console.log("WebSocket closed");
-    
-    return () => ws.close();
+    // Live updates can be blocked by a proxy, so also ask now and then.
+    const poll = setInterval(() => {
+      api.get(`/api/v1/resume-analysis/report/${jobId}/status`)
+        .then((r) => update(r.data.status, r.data.message))
+        .catch(() => {});
+    }, 4000);
+
+    return () => {
+      finished = true;
+      clearInterval(poll);
+      ws.close();
+    };
   }, [jobId, navigate]);
 
   return (
@@ -531,8 +461,6 @@ const ResumeAnalyzer = () => {
         }
       `}</style>
 
-      {toast && <Toast message={toast.message} type={toast.type} />}
-
       {currentView === 'form' && (
         <div className="w-full px-6 py-12 lg:px-12">
           <div className="max-w-5xl mx-auto" style={{marginTop:"-2rem"}}>
@@ -540,18 +468,18 @@ const ResumeAnalyzer = () => {
               <div className="text-center mb-12">
                 <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-50 rounded-full mb-6">
                   <div className="w-2 h-2 bg-teal-500 rounded-full animate-pulse"></div>
-                  <span className="text-teal-700 text-sm font-medium">AI-Powered Analysis</span>
+                  <span className="text-teal-700 text-sm font-medium">ATS Check & Skill Match</span>
                 </div>
                 <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
                   Analyze Your <span className="serif-font italic bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">Resume</span>
                 </h1>
                 <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                  Upload your resume and job description. Our AI will analyze skill matches, gaps, and provide actionable feedback.
+                  Upload your resume and job description. See whether it gets past an ATS, how well you fit the job, and what to fix.
                 </p>
-                {!isAuthenticated && (
+                {!isAuthenticated && freeLeft !== null && (
                   <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-amber-50 border border-amber-200 rounded-full">
                     <span className="text-sm text-amber-800">
-                      <strong>{MAX_FREE_TRIALS - freeTrialsUsed}</strong> free {MAX_FREE_TRIALS - freeTrialsUsed === 1 ? 'analysis' : 'analyses'} remaining
+                      <strong>{freeLeft}</strong> free {freeLeft === 1 ? 'analysis' : 'analyses'} left today
                     </span>
                   </div>
                 )}
@@ -566,14 +494,14 @@ const ResumeAnalyzer = () => {
       )}
 
       {currentView === 'loading' && (
-        <LoadingScreen jobProgress={jobProgress} />
+        <LoadingScreen step={step} />
       )}
     </div>
   );
 };
 
 const ResumeAnalyzer1 = () =>{
-    const {user,isAuthenticated} = useAuthStore();
+    const {isAuthenticated} = useAuthStore();
     return (
         <>
             {isAuthenticated ? (

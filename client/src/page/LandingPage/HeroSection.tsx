@@ -4,7 +4,6 @@ import { ArrowRight, UserSquare2 } from 'lucide-react';
 import { Link } from "react-router-dom";
 import ResumeCard from './ResumeCard';
 import grid from "@/assets/grid-01.svg"
-import resume from "@/assets/resume.png"
 const HeroSection = () => {
   const containerVariants: Variants = {
     hidden: { opacity: 0 },

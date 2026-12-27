@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import api from '@/api/axiosInstance';
+import api, { errorMessage } from '@/api/axiosInstance';
 import { useAuthStore } from '../../store/useAuthStore';
 import { type loginData } from '@/types/types';
 
@@ -33,16 +33,16 @@ export const useLogin = () => {
     setLoading(true);
     try {
       const response = await api.post('/api/auth/signin', formData);
-      console.log("Login response:", response.data);
       login({
         jwt_token: response.data.access_token,
         user_id: response.data.user.id,
         name: response.data.user.full_name,
-        email: response.data.user.email
+        email: response.data.user.email,
+        is_superuser: response.data.user.is_superuser
       });
       return { success: true, data: response.data };
-    } catch (error: any) {
-      setErrors({ submit: error.response?.data?.message || 'Login failed' });
+    } catch (error) {
+      setErrors({ submit: await errorMessage(error, 'Login failed') });
       return { success: false };
     } finally {
       setLoading(false);

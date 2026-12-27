@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import api from '@/api/axiosInstance';
+import api, { errorMessage } from '@/api/axiosInstance';
 import { type signupData } from '@/types/types';
 
 const validateEmail = (email:string) => {
@@ -43,8 +43,8 @@ export const useSignup = () => {
     try {
       const response = await api.post('/api/auth/signup', formData);
       return { success: true , data: response.data };
-    } catch (error:any) {
-      setErrors({ submit: error.response?.data?.detail || 'Signup failed' });
+    } catch (error) {
+      setErrors({ submit: await errorMessage(error, 'Signup failed') });
       return { success: false };
     } finally {
       setLoading(false);

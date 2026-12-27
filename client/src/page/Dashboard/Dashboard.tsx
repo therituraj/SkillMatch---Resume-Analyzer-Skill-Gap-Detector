@@ -1,7 +1,4 @@
 import { motion } from "framer-motion";
-import { 
-  BarChart3,
-} from "lucide-react";
 import DashboardLayout from "./Dashboard_Layout";
 import { useAuthStore } from "@/store/useAuthStore";
 import TableView from "../MyAnalysis/TableView";
@@ -34,24 +31,6 @@ const Dashboard = () => {
             Track your resume optimization progress and view detailed analysis reports
           </p>
         </div>
-
-        {/* <div className="bg-white rounded-3xl shadow-xl p-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Welcome back, {User.name}! 👋
-          </h1>
-          <p className="text-gray-600">User ID: {User.user_id}</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div className="bg-white rounded-3xl shadow-xl p-6 flex items-center space-x-4">
-            <div className="p-4 bg-blue-100 rounded-full">
-              <BarChart3 className="text-blue-600" size={32} />
-            </div>
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900">Analytics</h2>
-              <p className="text-gray-600">View detailed analytics of your data.</p>
-            </div>
-          </div>
-        </div> */}
         <TableView/>
 
       </motion.div>

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, XCircle } from 'lucide-react';
 import { useLogin } from '@/hooks/auth/useLogin';
 import Navigation from '../LandingPage/Navigation';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {useAuthStore} from "@/store/useAuthStore"
 import { toast } from 'react-toastify';
 
@@ -12,12 +12,12 @@ const SingIn = () => {
   const [showPassword, setShowPassword] = useState(false);
   const { loginUser, loading, errors } = useLogin();
   const navigate = useNavigate()
+  const goTo = useLocation().state?.from ?? '/dashboard';
   const { isAuthenticated } = useAuthStore();
-  console.log(isAuthenticated)
 
   useEffect(()=>{
     if(isAuthenticated){
-      navigate('/dashboard')
+      navigate(goTo)
     } 
   },[])
 
@@ -26,7 +26,7 @@ const SingIn = () => {
     const result = await loginUser(formData);
     if (result.success) {
       toast("Login Successful!", { type: "success" });
-      navigate('/dashboard')
+      navigate(goTo)
     }
   };
 
